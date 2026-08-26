@@ -209,7 +209,7 @@ If no integration exists, the deliverable is still useful: text, visual, preview
 
 See `references/integration-options.md`.
 
-For VK-style media publishing, if a tool says the current token or scope is insufficient, use `references/vk-oauth-media-token.md`. For beginner/student wall + photo publishing, the proven public pattern is: create your own regular VK Developer app (`dev.vk.com/ru/admin/create-app`, type `Мини-приложение`), authorize with `response_type=token` and minimum `scope=8196` (`photos + wall`), store the token only in secret storage, and probe `users.get`, `photos.getWallUploadServer`, and `wall.get` before promising live publishing. Do not default to VK ID Business / PKCE/code flow for this lesson task, and do not add `groups` or `offline` unless current VK docs and probes prove they are accepted.
+For VK-style media publishing, if a tool says the current token or scope is insufficient, use `references/vk-oauth-media-token.md`. For beginner/student wall + photo publishing, the proven public pattern is: create your own regular VK Developer app (`dev.vk.com/ru/admin/create-app`, type `Мини-приложение`), authorize with `response_type=token` and minimum `scope=8196` (`photos + wall`), store the token only in secret storage, and probe `users.get`, `photos.getWallUploadServer`, and `wall.get` before promising live publishing. Do not use VK ID Business for this lesson task, and do not add `groups` or `offline` unless current VK docs and probes prove they are accepted.
 
 ## Secret handling boundary
 

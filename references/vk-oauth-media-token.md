@@ -12,7 +12,7 @@ For a simple VK wall/media publishing lesson, recommend this path first:
 normal VK Developer app → OAuth implicit token → minimum scope 8196 → store token in secret storage → capability probes
 ```
 
-Use the regular VK Developer panel, not VK ID Business, for this specific lesson-style token setup:
+Use the regular VK Developer panel for this specific lesson-style token setup:
 
 ```text
 https://dev.vk.com/ru/admin/create-app
@@ -46,13 +46,7 @@ This is enough for the common student workflow:
 
 ## What not to recommend for this narrow task
 
-Do not steer beginners toward VK ID Business app + PKCE/code flow as the default for simple VK wall/media publishing. That path may produce only basic VK ID scopes such as:
-
-```text
-vkid.personal_info
-```
-
-and can leave `photos.getWallUploadServer` blocked.
+For simple VK wall/media publishing in a lesson/demo, do not use VK ID Business. Use the regular VK Developer mini-app flow below.
 
 Do not add extra scopes just because they sound useful. In the observed working setup, adding scopes such as:
 
@@ -68,12 +62,6 @@ caused VK to return `invalid scope` for this flow. In particular, do not assume 
 ```
 
 Only add scopes later when current VK docs and capability probes prove they are needed and accepted.
-
-## When `response_type=code` is still appropriate
-
-A server-side `code` exchange can be appropriate for more advanced production integrations where the app type, redirect URI, client secret/protected key handling, and VK permissions are known to support the required scopes.
-
-But for the beginner/course pattern in this skill, do not make `code + PKCE` the first recommendation. It can send the agent toward VK ID Business and away from the simple working VK API setup.
 
 ## Capability probes after token setup
 
