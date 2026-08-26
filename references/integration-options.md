@@ -15,7 +15,7 @@ For VK-like community publishing, typical requirements may include:
 
 The exact platform rules change. The agent must check current docs/UI/API before claiming a specific role is enough.
 
-For VK media workflows, do not suggest a random third-party OAuth application. Prefer a user-owned VK application and the `response_type=code` pattern described in `vk-oauth-media-token.md`.
+For VK media workflows, do not suggest a random third-party OAuth application. For beginner/student wall + photo publishing, prefer the user-owned regular VK Developer mini-app + `response_type=token` + `scope=8196` pattern described in `vk-oauth-media-token.md`. Treat server-side code exchange as an advanced option only when the app type and VK permissions are known to support the required scopes.
 
 ## B. User follows instructions
 
