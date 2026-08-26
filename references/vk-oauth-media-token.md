@@ -2,86 +2,108 @@
 
 Use this reference when a user wants VK community publishing with media attachments and the existing publishing tool says the current token/scope is not enough.
 
-This is a generic pattern. Do not reuse somebody else's VK application, client id, protected key, tokens, community id, or account. The user should create and control their own VK application and authorize the account that has rights to the target community.
+This is a generic beginner-friendly pattern. Do not reuse somebody else's VK application, client id, tokens, community id, or account. The user should create and control their own VK application and authorize the account that has rights to the target community.
 
-## When this is needed
+## Proven working path for beginner/student setups
 
-Text-only publishing may work with one kind of access, while media upload and scheduled-post verification may require a user access token with broader rights.
-
-Common cases:
-- attaching images to a community wall post;
-- uploading video before attaching it to a post;
-- reading/verifying scheduled posts;
-- publishing through an operator account that has community rights.
-
-## Recommended approach
-
-1. Create a VK application owned by the user or their organization.
-2. Configure a safe redirect URI, commonly VK's blank redirect page or the user's own local/server callback.
-3. Build an OAuth authorization URL with `response_type=code`.
-4. Open the URL while logged in as the account that has rights to the target community.
-5. After approval, receive the short-lived `code` from the redirect URL.
-6. Exchange the `code` on the user's trusted machine/server using the application's protected key/client secret.
-7. Store the resulting user token in a secret store or environment file, not in prompts, chats, registries, README files, commits, or logs.
-8. Probe the needed API capabilities before claiming publishing is ready.
-
-## Why `response_type=code`
-
-Avoid relying on a pasted browser `access_token` from `response_type=token` for server-side publishing. Some platforms can bind a browser-issued token to the browser/client context or reject it from another server/IP.
-
-The safer pattern is:
+For a simple VK wall/media publishing lesson, recommend this path first:
 
 ```text
-OAuth authorize URL → code → server-side code exchange → stored user token → capability probes
+normal VK Developer app → OAuth implicit token → minimum scope 8196 → store token in secret storage → capability probes
 ```
 
-## Scopes
-
-VK scope values can be passed as names or numeric bitmasks depending on the flow/tool. Check current VK documentation before final setup.
-
-Useful common rights:
+Use the regular VK Developer panel, not VK ID Business, for this specific lesson-style token setup:
 
 ```text
-photos — upload/save images
-video  — upload/save videos
-wall   — create/read wall posts, including scheduled-post workflows where allowed
+https://dev.vk.com/ru/admin/create-app
 ```
 
-Common numeric values used by VK API docs/tools:
+Recommended app type for the lesson/demo:
+
+```text
+Мини-приложение
+```
+
+After creating the app, take its `APP_ID` and open an OAuth URL like this:
+
+```text
+https://oauth.vk.ru/authorize?client_id=<APP_ID>&display=page&redirect_uri=https%3A%2F%2Foauth.vk.ru%2Fblank.html&scope=8196&response_type=token&v=5.199&revoke=1
+```
+
+Where:
 
 ```text
 photos = 4
-video  = 16
 wall   = 8192
 photos + wall = 8196
-photos + video + wall = 8212
 ```
 
-Use only the minimum scope needed for the workflow:
-- image posts: usually `photos + wall`;
-- image/video posts: usually `photos + video + wall`;
-- text-only posting may need only wall-related access, depending on the publishing tool.
+This is enough for the common student workflow:
 
-## Capability probes after token exchange
+- `photos.getWallUploadServer` for wall image uploads;
+- `wall.get` / wall checks;
+- `wall.post` only after preview and explicit confirmation.
 
-Before offering a live publish/schedule action, test only safe read/setup checks first where possible:
+## What not to recommend for this narrow task
+
+Do not steer beginners toward VK ID Business app + PKCE/code flow as the default for simple VK wall/media publishing. That path may produce only basic VK ID scopes such as:
 
 ```text
-users.get → confirms the authorized account
-photos.getWallUploadServer or equivalent → confirms photo upload path
-wall.get with scheduled/postponed filter where supported → confirms verification path
-video.save with wallpost disabled → confirms video upload path, if video is needed
+vkid.personal_info
+```
+
+and can leave `photos.getWallUploadServer` blocked.
+
+Do not add extra scopes just because they sound useful. In the observed working setup, adding scopes such as:
+
+```text
+groups
+offline
+```
+
+caused VK to return `invalid scope` for this flow. In particular, do not assume `offline` is available. For this lesson workflow, start from the minimum working scope:
+
+```text
+8196
+```
+
+Only add scopes later when current VK docs and capability probes prove they are needed and accepted.
+
+## When `response_type=code` is still appropriate
+
+A server-side `code` exchange can be appropriate for more advanced production integrations where the app type, redirect URI, client secret/protected key handling, and VK permissions are known to support the required scopes.
+
+But for the beginner/course pattern in this skill, do not make `code + PKCE` the first recommendation. It can send the agent toward VK ID Business and away from the simple working VK API setup.
+
+## Capability probes after token setup
+
+Before offering a live publish/schedule action, test safe capability checks first:
+
+```text
+users.get
+photos.getWallUploadServer
+wall.get
+groups.getById, if the target is a community and this method is available for the token
+```
+
+Expected readiness signal for image wall publishing:
+
+```text
+users.get ok
+photos.getWallUploadServer ok
+wall.get ok
 ```
 
 Do not create a public post as a probe unless the user explicitly confirms a test publication.
 
 ## Community rights
 
-The token alone is not enough. The authorized account must also have the required rights in the target community/page/channel.
+The token alone is not enough. The authorized account must also have the required rights in the target community/page.
 
 For VK community workflows, the user usually needs one of these paths:
+
+- authorize the account that already has rights in the target community;
 - grant the operator/account an appropriate role in an existing community;
-- create a new community under the right account, then transfer/administer rights as needed;
 - skip automation and use the manual fallback until permissions are ready.
 
 The exact role names and permissions can change. Check the current VK UI/API before promising that a specific role is sufficient.
@@ -89,29 +111,28 @@ The exact role names and permissions can change. Check the current VK UI/API bef
 ## Secret safety rules
 
 Never ask the user to paste these into a public/shared chat:
-- protected key / client secret;
+
 - user access token;
-- OAuth code, unless the current channel is explicitly treated as a safe one-time secret channel;
+- OAuth redirect URL containing `access_token`;
+- protected key / client secret;
 - cookies/session exports;
 - admin invite links;
 - `.env` contents.
 
-If the workflow needs one of these, stop and tell the user to handle it through a trusted local terminal, password manager, encrypted secret store, or a separate safe setup step.
+For the implicit token flow, the token appears in the redirect URL fragment after `#access_token=...`. The user or local trusted setup script should copy it into secret storage. Do not print it in chat, commits, lesson materials, registries, or logs.
 
 ## Output shape for the agent
 
-When advising the user, keep it short:
+When advising a beginner/student, keep it short:
 
 ```text
 Нужен доступ:
-- приложение VK, созданное вами;
-- OAuth через code, не через вставку готового token;
-- scope: <минимальный scope для задачи>;
-- аккаунт с правами в нужном сообществе;
-- токен хранить только в secret storage.
+- создать своё приложение VK Developer: dev.vk.com/ru/admin/create-app;
+- тип: Мини-приложение;
+- открыть OAuth URL с response_type=token и scope=8196;
+- разрешить доступ под аккаунтом, у которого есть права в нужном сообществе;
+- сохранить token только в .env / secret storage;
+- проверить users.get, photos.getWallUploadServer, wall.get.
 
-Сейчас можно:
-- <что агент может сделать без секрета>;
-- <что пользователь должен сделать локально>;
-- <какой ручной вариант использовать, если доступ не готов>.
+Не добавлять groups/offline на первом проходе: они могут дать invalid scope.
 ```

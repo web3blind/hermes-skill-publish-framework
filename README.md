@@ -45,7 +45,7 @@ It can use whatever publishing tools the user's Hermes already has, but it does 
 - secret-handling boundary;
 - postpack workflow for multi-platform adaptation.
 
-VK media/token note: if VK image/video publishing needs a user token or broader scope, see `references/vk-oauth-media-token.md`. Users should create and authorize their own VK application; the public skill does not include private app ids, protected keys, tokens, or community ids.
+VK media/token note: if VK image/video publishing needs a user token or broader scope, see `references/vk-oauth-media-token.md`. For beginner/student VK wall + photo publishing, the recommended demo path is a user-owned regular VK Developer mini app plus OAuth `response_type=token` with minimum `scope=8196` (`photos + wall`), followed by capability probes. Do not default to VK ID Business / PKCE/code flow for this narrow lesson setup, and do not add `groups` or `offline` on the first pass.
 
 ## Safety model
 
