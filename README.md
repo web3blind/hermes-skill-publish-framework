@@ -41,8 +41,11 @@ It can use whatever publishing tools the user's Hermes already has, but it does 
 - safe publication registry template;
 - registry validator script;
 - integration notes for VK/Telegram-style setups;
+- VK OAuth pattern for media publishing with a user-owned app;
 - secret-handling boundary;
 - postpack workflow for multi-platform adaptation.
+
+VK media/token note: if VK image/video publishing needs a user token or broader scope, see `references/vk-oauth-media-token.md`. Users should create and authorize their own VK application; the public skill does not include private app ids, protected keys, tokens, or community ids.
 
 ## Safety model
 
